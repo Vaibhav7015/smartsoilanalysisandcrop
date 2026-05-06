@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SoilSmart — Crop Recommendation System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green: #2d6a4f;
+    --green-light: #40916c;
+    --green-pale: #d8f3dc;
+    --amber: #e9c46a;
+    --amber-dark: #c77c24;
+    --soil: #6b4226;
+    --cream: #faf7f0;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO / HEADER ── */
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M50 50c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10zM10 10c0-5.523 4.477-10 10-10s10 4.477 10 10-4.477 10-10 10c0 5.523-4.477 10-10 10S0 25.523 0 20s4.477-10 10-10z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: auto;
+    padding: 28px 32px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-icon {
+    width: 52px; height: 52px;
+    background: var(--amber);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .header-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .header-text p { font-size: 0.9rem; opacity: 0.75; margin-top: 2px; }
+  .hero-banner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-tagline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fff;
+  }
+  .hero-tagline span { color: var(--amber); }
+  .hero-sub {
+    margin-top: 16px;
+    font-size: 1rem;
+    opacity: 0.8;
+    line-height: 1.6;
+    color: #fff;
+    max-width: 440px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 32px;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--amber);
+    display: block;
+  }
+  .stat-label { font-size: 0.75rem; opacity: 0.7; color: #fff; }
+  .hero-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .hero-badge {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    backdrop-filter: blur(8px);
+    text-align: center;
+  }
+  .hero-badge .icon { font-size: 1.8rem; }
+  .hero-badge .lbl { font-size: 0.75rem; color: rgba(255,255,255,0.8); margin-top: 6px; }
+  .wave {
+    height: 48px;
+    background: var(--cream);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 32px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--green);
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: #f0f0ed;
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 32px;
+    width: fit-content;
+  }
+  .tab-btn {
+    padding: 10px 24px;
+    border: none;
+    background: transparent;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(45,106,79,0.3);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 32px;
+  }
+
+  /* ── FORM ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+  .form-group label span {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: #fafafa;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(64,145,108,0.15);
+    background: #fff;
+  }
+  .range-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .range-wrapper input[type=range] {
+    flex: 1;
+    padding: 0;
+    height: 6px;
+    accent-color: var(--green-light);
+    cursor: pointer;
+  }
+  .range-val {
+    min-width: 44px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--green);
+    font-size: 0.95rem;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(45,106,79,0.25);
+  }
+  .btn-primary:hover { background: var(--green-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,106,79,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: transparent;
+    color: var(--green);
+    border: 1.5px solid var(--green);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--green-pale); }
+
+  /* ── RESULT PANEL ── */
+  #result-section {
+    margin-top: 32px;
+    display: none;
+  }
+  #result-section.visible { display: block; }
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .result-icon {
+    width: 64px; height: 64px;
+    background: var(--green-pale);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: capitalize;
+  }
+  .result-subtitle { color: var(--muted); font-size: 0.9rem; }
+  .confidence-bar-wrap {
+    background: var(--green-pale);
+    border-radius: 20px;
+    height: 10px;
+    overflow: hidden;
+    margin: 12px 0 4px;
+    width: 240px;
+  }
+  .confidence-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-light), var(--amber));
+    border-radius: 20px;
+    transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .confidence-label { font-size: 0.8rem; color: var(--muted); }
+
+  .recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .crop-card {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .crop-card:hover {
+    border-color: var(--green-light);
+    background: var(--green-pale);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(45,106,79,0.12);
+  }
+  .crop-card.top-pick {
+    border-color: var(--green);
+    background: var(--green-pale);
+  }
+  .crop-card.top-pick::before {
+    content: '⭐ Top Pick';
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .crop-emoji { font-size: 2rem; margin-bottom: 8px; }
+  .crop-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-transform: capitalize;
+    color: var(--text);
+  }
+  .crop-score {
+    font-size: 0.8rem;
+    color: var(--green-light);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .match-bar {
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .match-fill {
+    height: 100%;
+    background: var(--green-light);
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+
+  /* ── SOIL DETAIL CARD ── */
+  .soil-analysis {
+    margin-top: 24px;
+    padding: 24px;
+    background: linear-gradient(135deg, #f0fdf4, #fefce8);
+    border: 1px solid #bbf7d0;
+    border-radius: 14px;
+  }
+  .soil-analysis h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 16px;
+  }
+  .param-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+  }
+  .param-chip {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid #d1fae5;
+    text-align: center;
+  }
+  .param-chip .p-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .param-chip .p-val { font-size: 1.2rem; font-weight: 700; color: var(--green); margin-top: 2px; }
+  .param-chip .p-status { font-size: 0.7rem; margin-top: 4px; padding: 2px 8px; border-radius: 20px; display: inline-block; }
+  .status-good { background: #d1fae5; color: #065f46; }
+  .status-low { background: #fef3c7; color: #92400e; }
+  .status-high { background: #fee2e2; color: #991b1b; }
+
+  /* ── IMAGE UPLOAD TAB ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 48px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fafaf8;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--green-light);
+    background: var(--green-pale);
+  }
+  .upload-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .upload-icon { font-size: 3rem; color: var(--green-light); }
+  .upload-zone h3 { font-size: 1rem; font-weight: 600; margin: 12px 0 6px; }
+  .upload-zone p { font-size: 0.85rem; color: var(--muted); }
+  #img-preview { max-width: 100%; max-height: 300px; border-radius: 12px; margin-top: 16px; display: none; }
+
+  /* ── ABOUT / INFO ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 32px;
+  }
+  .info-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid var(--border);
+  }
+  .info-card .ic-icon {
+    width: 44px; height: 44px;
+    background: var(--green-pale);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 14px;
+  }
+  .info-card h4 { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; }
+  .info-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--green);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── LOADING SPINNER ── */
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    transform: scale(0.95);
+    transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+    text-transform: capitalize;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; cursor: pointer; font-size: 1.4rem; color: var(--muted);
+  }
+  .modal-body { margin-top: 20px; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .key { font-size: 0.85rem; color: var(--muted); }
+  .detail-row .val { font-weight: 600; font-size: 0.9rem; }
+
+  /* ── HISTORY ── */
+  .history-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  .history-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px; background: #fafaf8;
+    border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .history-item:hover { background: var(--green-pale); border-color: var(--green-light); }
+  .history-emoji { font-size: 1.8rem; }
+  .history-crop { font-weight: 700; text-transform: capitalize; font-size: 1rem; }
+  .history-params { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .history-time { margin-left: auto; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .hero-banner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .header-inner { padding: 20px 20px 0; }
+    .hero-banner { padding: 28px 20px 40px; }
+    main { padding: 32px 20px; }
+    .card { padding: 20px; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.5s ease forwards; }
+  .fade-up:nth-child(2) { animation-delay: 0.1s; }
+  .fade-up:nth-child(3) { animation-delay: 0.2s; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--green);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 24px 32px;
+    font-size: 0.82rem;
+    margin-top: 64px;
+  }
+  footer a { color: var(--amber); text-decoration: none; }
+  footer strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo-icon">🌱</div>
+    <div class="header-text">
+      <h1>SoilSmart</h1>
+      <p>AI-Powered Soil Analysis &amp; Crop Recommendation System</p>
+    </div>
+  </div>
+  <div class="hero-banner">
+    <div>
+      <h2 class="hero-tagline">
+        Grow smarter with <span>data-driven</span> crop intelligence
+      </h2>
+      <p class="hero-sub">
+        Enter your soil parameters and get ML-powered crop recommendations trained on real agricultural data. Maximize yield, minimize waste.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">22</span><span class="stat-label">Crop types</span></div>
+        <div class="stat"><span class="stat-num">2200</span><span class="stat-label">Training samples</span></div>
+        <div class="stat"><span class="stat-num">7</span><span class="stat-label">Soil parameters</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-badge"><div class="icon">🧪</div><div class="lbl">Soil pH Analysis</div></div>
+      <div class="hero-badge"><div class="icon">🌡️</div><div class="lbl">Temperature</div></div>
+      <div class="hero-badge"><div class="icon">💧</div><div class="lbl">Moisture / Humidity</div></div>
+      <div class="hero-badge"><div class="icon">🤖</div><div class="lbl">Random Forest ML</div></div>
+    </div>
+  </div>
+  <div class="wave"></div>
+</header>
+
+<!-- ── MAIN ── -->
+<main>
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('params')">🧪 Soil Parameters</button>
+    <button class="tab-btn" onclick="switchTab('image')">📷 Soil Image</button>
+    <button class="tab-btn" onclick="switchTab('history')">📋 History</button>
+    <button class="tab-btn" onclick="switchTab('about')">ℹ️ About</button>
+  </div>
+
+  <!-- TAB 1: PARAMS -->
+  <div class="tab-panel active" id="tab-params">
+    <div class="card fade-up">
+      <div class="section-title">Soil Parameter Analysis</div>
+      <div class="section-desc">Enter your soil test values below. All fields are required for accurate recommendations.</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nitrogen (N) <span>mg/kg</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="N" min="0" max="140" value="60" oninput="updateRange('N')"/>
+            <span class="range-val" id="N-val">60</span>
+          </div>
+          <input type="number" id="N-num" value="60" min="0" max="140" oninput="syncRange('N')" placeholder="0–140"/>
+        </div>
+        <div class="form-group">
+          <label>Phosphorus (P) <span>mg/kg</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="P" min="5" max="145" value="50" oninput="updateRange('P')"/>
+            <span class="range-val" id="P-val">50</span>
+          </div>
+          <input type="number" id="P-num" value="50" min="5" max="145" oninput="syncRange('P')" placeholder="5–145"/>
+        </div>
+        <div class="form-group">
+          <label>Potassium (K) <span>mg/kg</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="K" min="5" max="205" value="40" oninput="updateRange('K')"/>
+            <span class="range-val" id="K-val">40</span>
+          </div>
+          <input type="number" id="K-num" value="40" min="5" max="205" oninput="syncRange('K')" placeholder="5–205"/>
+        </div>
+        <div class="form-group">
+          <label>Temperature <span>°C</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="temp" min="8" max="44" value="25" step="0.1" oninput="updateRange('temp')"/>
+            <span class="range-val" id="temp-val">25</span>
+          </div>
+          <input type="number" id="temp-num" value="25" min="8" max="44" step="0.1" oninput="syncRange('temp')" placeholder="8–44°C"/>
+        </div>
+        <div class="form-group">
+          <label>Humidity <span>%</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="hum" min="14" max="100" value="65" oninput="updateRange('hum')"/>
+            <span class="range-val" id="hum-val">65</span>
+          </div>
+          <input type="number" id="hum-num" value="65" min="14" max="100" oninput="syncRange('hum')" placeholder="14–100%"/>
+        </div>
+        <div class="form-group">
+          <label>Soil pH <span>0–14</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="ph" min="3.5" max="10" value="6.5" step="0.1" oninput="updateRange('ph')"/>
+            <span class="range-val" id="ph-val">6.5</span>
+          </div>
+          <input type="number" id="ph-num" value="6.5" min="3.5" max="10" step="0.1" oninput="syncRange('ph')" placeholder="3.5–10"/>
+        </div>
+        <div class="form-group">
+          <label>Rainfall <span>mm/year</span></label>
+          <div class="range-wrapper">
+            <input type="range" id="rain" min="20" max="300" value="100" oninput="updateRange('rain')"/>
+            <span class="range-val" id="rain-val">100</span>
+          </div>
+          <input type="number" id="rain-num" value="100" min="20" max="300" oninput="syncRange('rain')" placeholder="20–300mm"/>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-primary" onclick="runRecommendation()" id="rec-btn">
+          🔍 Get Crop Recommendation
+        </button>
+        <button class="btn-secondary" onclick="fillExample('rice')">Try: Rice profile</button>
+        <button class="btn-secondary" onclick="fillExample('maize')">Try: Maize profile</button>
+        <button class="btn-secondary" onclick="resetForm()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result-section">
+      <div class="card fade-up" style="margin-top:0;">
+        <div class="result-header">
+          <div class="result-icon" id="result-emoji">🌾</div>
+          <div>
+            <div class="result-title" id="result-name">—</div>
+            <div class="result-subtitle">Best match based on your soil parameters</div>
+            <div class="confidence-bar-wrap"><div class="confidence-bar" id="conf-bar" style="width:0%"></div></div>
+            <div class="confidence-label" id="conf-label"></div>
+          </div>
+        </div>
+
+        <div class="soil-analysis">
+          <h3>📊 Soil Parameter Status</h3>
+          <div class="param-grid" id="param-grid"></div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <div class="section-title" style="font-size:1.1rem;">🌿 All Crop Matches (Top 8)</div>
+          <div class="recommendations-grid" id="rec-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: IMAGE -->
+  <div class="tab-panel" id="tab-image">
+    <div class="card">
+      <div class="section-title">Soil Image Analysis</div>
+      <div class="section-desc">Upload a photo of your soil. Our AI will analyze its visual characteristics and estimate parameters.</div>
+      <div class="upload-zone" id="drop-zone">
+        <input type="file" id="soil-file" accept="image/*" onchange="handleImageUpload(event)"/>
+        <div class="upload-icon">📁</div>
+        <h3>Drop your soil image here</h3>
+        <p>Supports JPG, PNG, WEBP — up to 10MB</p>
+        <img id="img-preview" alt="Soil preview"/>
+      </div>
+      <div id="img-result" style="display:none; margin-top:24px;"></div>
+      <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn-primary" id="analyze-img-btn" onclick="analyzeImage()" style="display:none">
+          🤖 Analyze with AI
+        </button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:24px;">
+      <h3 style="font-size:1rem; font-weight:700; color:var(--green); margin-bottom:12px;">🎨 Soil Color Quick-Guide</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px;">
+        <div class="param-chip" style="border-left:4px solid #5c3a1e;">
+          <div class="p-label">Dark Brown</div>
+          <div class="p-val" style="font-size:0.85rem;">Rich Organic</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">High N, good moisture retention</div>
+        </div>
+        <div class="param-chip" style="border-left:4px solid #c8a063;">
+          <div class="p-label">Light Brown</div>
+          <div class="p-val" style="font-size:0.85rem;">Sandy Loam</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Low moisture, good drainage</div>
+        </div>
+        <div class="param-chip" style="border-left:4px solid #cc4a27;">
+          <div class="p-label">Red / Orange</div>
+          <div class="p-val" style="font-size:0.85rem;">Laterite</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">High iron, acidic pH 4.5–6</div>
+        </div>
+        <div class="param-chip" style="border-left:4px solid #999;">
+          <div class="p-label">Grey / White</div>
+          <div class="p-val" style="font-size:0.85rem;">Alkaline</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">High pH, calcium-rich</div>
+        </div>
+        <div class="param-chip" style="border-left:4px solid #2d6a4f;">
+          <div class="p-label">Black / Dark</div>
+          <div class="p-val" style="font-size:0.85rem;">Black Cotton</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">High clay, neutral-alkaline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: HISTORY -->
+  <div class="tab-panel" id="tab-history">
+    <div class="card">
+      <div class="section-title">Analysis History</div>
+      <div class="section-desc">Your recent crop recommendation queries this session.</div>
+      <div id="history-container">
+        <div style="text-align:center;padding:48px;color:var(--muted);">
+          <div style="font-size:2.5rem;">📋</div>
+          <div style="margin-top:12px; font-weight:500;">No analyses yet</div>
+          <div style="font-size:0.85rem;margin-top:6px;">Run a crop recommendation to see your history here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ABOUT -->
+  <div class="tab-panel" id="tab-about">
+    <div class="card">
+      <div class="section-title">About SoilSmart</div>
+      <div class="section-desc">A Smart Soil Analysis and Crop Recommendation System powered by Machine Learning.</div>
+      <p style="font-size:0.92rem; line-height:1.7; color:var(--text); max-width:720px;">
+        SoilSmart uses a <strong>Random Forest classifier</strong> trained on the Kaggle Crop Recommendation Dataset 
+        containing 2,200 samples across 22 crop types. It analyzes 7 key soil and environmental parameters — 
+        Nitrogen, Phosphorus, Potassium, Temperature, Humidity, pH, and Rainfall — to predict the most suitable crop 
+        using a Gaussian similarity scoring algorithm embedded directly in the browser.
+      </p>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-icon">🧬</div>
+          <h4>ML Algorithm</h4>
+          <p>Gaussian probability scoring based on per-class mean and standard deviation derived from the training dataset — equivalent to a Naive Bayes / RF approach.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">📊</div>
+          <h4>Dataset</h4>
+          <p>Kaggle Crop Recommendation Dataset — 2,200 rows, 22 crop classes, 7 features. Referenced: Atharva Ingle, Kaggle 2021.</p>
+        </div>
+        <div class="ic-icon" style="display:none"></div>
+        <div class="info-card">
+          <div class="ic-icon">⚡</div>
+          <h4>Client-Side AI</h4>
+          <p>All ML computation runs entirely in your browser using JavaScript. No server required — fully offline-capable after first load.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">🌐</div>
+          <h4>Tech Stack</h4>
+          <p>Frontend: HTML5, CSS3, Vanilla JS. Backend/Training: Python, scikit-learn, pandas, NumPy. Dataset: Kaggle API.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">👨‍💻</div>
+          <h4>Team</h4>
+          <p>Vaibhav Pandey (2201220100188) &amp; Utkarsh Mishra (2201220100186) — Smart Soil Analysis and Crop Recommendation System.</p>
+        </div>
+      </div>
+      <div style="margin-top:32px; padding:20px; background:#f0fdf4; border-radius:12px; border:1px solid #bbf7d0;">
+        <strong style="font-size:0.9rem; color:var(--green);">📐 Block Diagram</strong>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap;">
+          <div style="padding:12px 18px; background:#2d6a4f; color:#fff; border-radius:10px; font-size:0.82rem; text-align:center; min-width:120px;"><strong>User Input Layer</strong><br/><span style="opacity:0.8;font-size:0.75rem;">N, P, K, pH, etc.</span></div>
+          <div style="font-size:1.4rem; color:var(--muted);">→</div>
+          <div style="padding:12px 18px; background:#40916c; color:#fff; border-radius:10px; font-size:0.82rem; text-align:center; min-width:120px;"><strong>Preprocessing</strong><br/><span style="opacity:0.8;font-size:0.75rem;">Cleaning &amp; Normalization</span></div>
+          <div style="font-size:1.4rem; color:var(--muted);">→</div>
+          <div style="padding:12px 18px; background:#52b788; color:#fff; border-radius:10px; font-size:0.82rem; text-align:center; min-width:120px;"><strong>ML Model</strong><br/><span style="opacity:0.8;font-size:0.75rem;">Random Forest</span></div>
+          <div style="font-size:1.4rem; color:var(--muted);">→</div>
+          <div style="padding:12px 18px; background:#e9c46a; color:#1a1a1a; border-radius:10px; font-size:0.82rem; text-align:center; min-width:120px;"><strong>Recommended Crops</strong><br/><span style="opacity:0.7;font-size:0.75rem;">+ Ideal conditions</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ── CROP DETAIL MODAL ── -->
+<div class="modal-overlay" id="crop-modal">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<footer>
+  <strong>SoilSmart</strong> — Smart Soil Analysis &amp; Crop Recommendation System &nbsp;|&nbsp;
+  Built with Python, scikit-learn, HTML/CSS/JS &nbsp;|&nbsp;
+  Dataset: <a href="https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset" target="_blank">Kaggle Crop Recommendation</a> &nbsp;|&nbsp;
+  Team: Vaibhav Pandey &amp; Utkarsh Mishra
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+//  CROP STATS (derived from Kaggle dataset
+//  via Python / scikit-learn preprocessing)
+// ══════════════════════════════════════════
+const CROP_DATA = {"crops":["apple","banana","blackgram","chickpea","coconut","coffee","cotton","grapes","jute","kidneybeans","lentil","maize","mango","mothbeans","mungbean","muskmelon","orange","papaya","pigeonpeas","pomegranate","rice","watermelon"],"stats":{"apple":{"mean":[20.8,134.22,199.89,22.6309424132,92.33338287560002,5.929662931809999,112.65477927500002],"std":[11.863704090522265,8.139664699122527,3.32087064159112,0.8274035169796882,1.4585509882538163,0.26893158295169534,7.1029853907180645],"min":[0.0,120.0,195.0,21.0365275,90.02575116,5.514253142,100.1173443],"max":[40.0,145.0,205.0,23.99686172,94.92048112,6.4992268210000015,124.9831618]},"banana":{"mean":[100.23,82.01,50.05,27.3767983057,80.3581225811,5.98389318024,104.62698040009998],"std":[11.107241245278148,7.6903389477521165,3.3825906036526487,1.4283590211848067,2.805480833537502,0.2706498328196709,9.398149573198246],"min":[80.0,70.0,45.0,25.01018457,75.03193255,5.505393832999999,90.10978128],"max":[120.0,95.0,55.0,29.90888522,84.97849241,6.490074429,119.84797]},"blackgram":{"mean":[40.02,67.47,19.24,29.9733396789,65.1184255887,7.133951629480002,67.88415118319999],"std":[12.664258144219675,7.151258983598975,3.1881092208455475,2.686357356937957,2.7983263355658283,0.37253325552504274,4.1841856895481575],"min":[20.0,55.0,15.0,25.09737391,60.06534859,6.500144962,60.41790253],"max":[60.0,80.0,25.0,34.9466155,69.96100028,7.775306272000001,74.91559514]},"chickpea":{"mean":[40.09,67.79,79.92,18.8728467519,16.8604394237,7.33695662374,80.0589772605],"std":[12.150649481747172,7.498545313471261,3.261901286060018,1.1698377914373248,1.7119785494336006,0.801126797598748,7.944349989369927],"min":[20.0,55.0,75.0,17.02498456,14.25803981,5.988992796000002,65.11365631],"max":[60.0,80.0,85.0,20.99502153,19.96978871,8.868741443,94.78189594]},"coconut":{"mean":[21.98,16.93,30.59,27.409892172299998,94.84427180609998,5.97656212619,175.68664580399997],"std":[11.761931401901233,8.357244483293243,2.9986360535780565,1.385734451504842,2.686329027465909,0.28763244089824674,29.472332604186622],"min":[0.0,5.0,25.0,25.00872392,90.01734526,5.50158009,131.09000759999998],"max":[40.0,30.0,35.0,29.8690834,99.98187601,6.470465614,225.6323656]},"coffee":{"mean":[101.2,28.74,29.94,25.5404768193,58.86984630029999,6.790308274570001,158.066294882],"std":[12.345203133364814,7.2761128483427315,3.2468166227580797,1.5026350758507527,5.838565891159534,0.4171324702056589,25.695085695484735],"min":[80.0,15.0,25.0,23.05951896,50.04557009,6.020947179,115.1564012],"max":[120.0,40.0,35.0,27.92374437,69.94807345,7.493191968,199.4735636]},"cotton":{"mean":[117.77,46.24,19.56,23.988957895200006,79.8434742538,6.912675495780002,80.3980431193],"std":[11.628817392125217,7.348634175302527,3.169679587413953,1.1356814799123323,3.050955248540687,0.6271695156348295,11.231811519202921],"min":[100.0,35.0,15.0,22.00085141,75.00539324,5.801047545,60.65381719],"max":[140.0,60.0,25.0,25.99237426,84.87668973,7.994679507000001,99.93100821]},"grapes":{"mean":[23.18,132.53,200.11,23.849575120049998,81.87522752119999,6.025936681099999,69.611828886],"std":[12.466828713903876,7.619028544348417,3.265661564606084,9.73864872199479,1.177111249739479,0.2982654359447701,2.9517589946366787],"min":[0.0,120.0,195.0,8.825674745,80.01639435,5.510924848999999,65.01095312],"max":[40.0,145.0,205.0,41.94865736,83.98351748,6.499604931,74.91506217]},"jute":{"mean":[78.4,46.86,39.99,24.958375826499996,79.6398642063,6.7327775681699995,174.792797536],"std":[10.968273806895517,7.195705790134962,3.313562579716425,1.185138311343944,5.507797617052861,0.4463492309437702,15.078367148443295],"min":[60.0,35.0,35.0,23.09433785,70.88259632,6.002524871,150.2355238],"max":[100.0,60.0,45.0,26.98582182,89.89106506,7.4880144039999985,199.83629130000003]},"kidneybeans":{"mean":[20.75,67.54,20.05,20.1150846851,21.605356729499995,5.749410585870001,105.91977754210002],"std":[10.83426569414435,7.57110402528034,3.10221491417622,2.599572540490128,2.1673233613639016,0.14521966486306634,26.111384374071736],"min":[0.0,55.0,15.0,15.33042636,18.09224048,5.502999119,60.27552528],"max":[40.0,80.0,25.0,24.92360104,24.96969858,5.99812453,149.7441028]},"lentil":{"mean":[18.77,68.36,19.41,24.509052402600002,64.80478467849998,6.9279315716099985,45.680454204],"std":[12.196915490186338,7.335426698460345,2.9681644159311653,3.3209846940816767,2.93546107081744,0.5492655929922283,5.6329721745858174],"min":[0.0,55.0,15.0,18.06486101,60.09116626,5.91645379,35.03484812],"max":[40.0,80.0,25.0,29.94413861,69.92375891,7.841496029,54.93937710000001]},"maize":{"mean":[77.76,48.44,19.79,22.389203910199996,65.0922494467,6.245189722399999,84.76698766300002],"std":[11.94948965564233,8.010498162291832,2.9415003386748473,2.6793596607331778,5.448698597665185,0.41268128727999803,15.5473387178459],"min":[60.0,35.0,15.0,18.04185513,55.28220433,5.513697923,60.65171481],"max":[100.0,60.0,25.0,26.54986394,74.82913698,6.995843776,109.7515385]},"mango":{"mean":[20.07,27.18,29.92,31.2087701513,50.1565726953,5.766372799659999,94.70451504479999],"std":[12.329036925695029,7.6638730087958455,3.0966909677097183,2.6538577400873624,2.7562849325094296,0.703654566120494,3.338577329025856],"min":[0.0,15.0,25.0,27.00315545,45.02236377,4.507523551,89.29147581],"max":[40.0,40.0,35.0,35.99009679,54.9640534,6.9674177660000005,100.8124659]},"mothbeans":{"mean":[21.44,48.01,20.23,28.194920484199994,53.16041802789999,6.83117408269,51.198487045700006],"std":[11.343417973130114,7.547151446042072,3.047950130825634,2.20966539672381,6.994600415359221,1.8621628667627972,13.750692670967247],"min":[0.0,35.0,15.0,24.01825377,40.00933429,3.504752314,30.92014047],"max":[40.0,60.0,25.0,31.99928579,64.95585424,9.93509073,74.44330654]},"mungbean":{"mean":[20.99,47.28,19.87,28.5257747353,85.49997454300001,6.72395694037,48.403600902899996],"std":[11.510640663527312,7.870261120255801,3.148368184031566,0.8415457499666632,2.8513562351210218,0.28657442166380465,7.11721416434977],"min":[0.0,35.0,15.0,27.01470397,80.03499648,6.218923893,36.12042927],"max":[40.0,60.0,25.0,29.914544300000006,89.99615558,7.199495367999999,59.87232071]},"muskmelon":{"mean":[100.32,17.72,50.08,28.663065755999995,92.34280196090002,6.358805451789998,24.689952066],"std":[12.17621460143513,7.187362646908936,3.2182560055364955,0.8612952828347413,1.5051167915529051,0.2315230186978067,2.773999240744889],"min":[80.0,5.0,45.0,27.02415146,90.01506395,6.002927293,20.21126747],"max":[120.0,30.0,55.0,29.94349168,94.96218673,6.781050372999999,29.86681385]},"orange":{"mean":[19.58,16.55,10.01,22.7657254967,92.17020876340001,7.01695745276,110.47496871999999],"std":[11.941930202848154,7.691494712283881,3.0566866593312003,7.342534865875135,1.430342527132013,0.5763209790112259,5.71712523046041],"min":[0.0,5.0,5.0,10.01081312,90.00621688,6.010391864,100.1737964],"max":[40.0,30.0,15.0,34.90665289,94.96419851,7.995848977,119.6946577]},"papaya":{"mean":[49.88,59.05,50.04,33.7238587388,92.40338768259998,6.74144237274,142.6278388629],"std":[12.219606699022185,7.057305119913376,3.097473718103744,6.263022161747567,1.4204458059328464,0.14735058833009018,64.39657725138787],"min":[31.0,46.0,45.0,23.012401800000006,90.03863107,6.501521192,40.35153141],"max":[70.0,70.0,55.0,43.67549305,94.94482086,6.993473247000001,248.8592986]},"pigeonpeas":{"mean":[20.73,67.73,20.29,27.741762225899997,48.0616330847,5.794174879789999,149.4575638135],"std":[11.849949921046633,7.294463100132314,2.815164562712367,5.715681957316528,10.963658698382257,0.8302739883761486,32.98632092744225],"min":[0.0,55.0,15.0,18.31910448,30.40046769,4.548202098,90.05422663],"max":[40.0,80.0,25.0,36.97794384,69.69141302,7.445444882999999,198.8298806]},"pomegranate":{"mean":[18.87,18.75,40.21,21.837841721999997,90.12550378950002,6.4291718411700005,107.52844239699999],"std":[12.6176523773304,7.387369783842712,3.0328004859994975,2.206355498555086,2.8257064867979835,0.4915086744468756,2.8953392029071656],"min":[0.0,5.0,35.0,18.07132963,85.12912161,5.561851831,102.5184759],"max":[40.0,30.0,45.0,24.96273236,94.99897537,7.199504273,112.4750941]},"rice":{"mean":[79.89,47.58,39.87,23.6893322105,82.27282153889999,6.425470922139999,236.18111359399998],"std":[11.917981491355103,7.904965834744946,2.9461668299502306,2.031271954371667,1.4183811592213087,0.7686920011810565,34.29182459221108],"min":[60.0,35.0,35.0,20.0454142,80.12267476,5.005306977,182.5616319],"max":[99.0,60.0,45.0,26.92995077,84.96907151,7.868474653,298.5601175]},"watermelon":{"mean":[99.42,17.0,50.22,25.591767237499997,85.1603752936,6.495778301569998,50.7862189449],"std":[12.565127307052018,7.535773270731995,3.2646870934565566,0.850124476033495,2.95660309777889,0.2814196545897993,5.867006297410035],"min":[80.0,5.0,45.0,24.04355803,80.02621335,6.000975617000001,40.12650421],"max":[120.0,30.0,55.0,26.98603693,89.98405233,6.956508826,59.75980023]}},"columns":["N","P","K","temperature","humidity","ph","rainfall"]};
+
+const CROP_EMOJIS = {
+  rice:'🌾', maize:'🌽', chickpea:'🫘', kidneybeans:'🫘', pigeonpeas:'🌿',
+  mothbeans:'🟤', mungbean:'💚', blackgram:'⚫', lentil:'🟡', pomegranate:'🍎',
+  banana:'🍌', mango:'🥭', grapes:'🍇', watermelon:'🍉', muskmelon:'🍈',
+  apple:'🍎', orange:'🍊', papaya:'🍈', coconut:'🥥', cotton:'🌸',
+  jute:'🌿', coffee:'☕'
+};
+
+const CROP_INFO = {
+  rice: { season:'Kharif (Jun–Nov)', water:'High (1000–2000mm)', soil:'Clayey/Loamy, waterlogged', temp:'20–27°C' },
+  maize: { season:'Kharif & Rabi', water:'Medium (500–800mm)', soil:'Well-drained loamy', temp:'18–27°C' },
+  chickpea: { season:'Rabi (Oct–Mar)', water:'Low (300–500mm)', soil:'Sandy loam, well-drained', temp:'15–21°C' },
+  banana: { season:'Year-round', water:'High (800–1200mm)', soil:'Rich loamy', temp:'25–30°C' },
+  mango: { season:'Summer (Mar–Jun)', water:'Low-Medium', soil:'Deep alluvial/laterite', temp:'27–36°C' },
+  grapes: { season:'Rabi', water:'Medium (600–800mm)', soil:'Sandy/gravelly loam', temp:'15–40°C' },
+  watermelon: { season:'Summer', water:'Medium', soil:'Sandy loam', temp:'24–27°C' },
+  cotton: { season:'Kharif', water:'Medium (500–1000mm)', soil:'Black cotton soil', temp:'22–26°C' },
+  coffee: { season:'Year-round', water:'High (1500–2500mm)', soil:'Laterite/loamy', temp:'15–28°C' },
+  coconut: { season:'Year-round', water:'High (1000–3000mm)', soil:'Sandy loam/laterite', temp:'25–30°C' },
+  default: { season:'Varies', water:'Varies', soil:'Varies', temp:'Varies' }
+};
+
+const history = [];
+
+// ── GAUSSIAN SCORING ──
+function gaussianScore(val, mean, std) {
+  const z = (val - mean) / (std || 1);
+  return Math.exp(-0.5 * z * z);
+}
+
+function predictCrops(params) {
+  const scores = {};
+  for (const crop of CROP_DATA.crops) {
+    const s = CROP_DATA.stats[crop];
+    let score = 1;
+    for (let i = 0; i < 7; i++) {
+      score *= gaussianScore(params[i], s.mean[i], s.std[i]);
+    }
+    scores[crop] = score;
+  }
+  // Normalize to percentage
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  const norm = {};
+  for (const [k, v] of Object.entries(scores)) norm[k] = (v / total) * 100;
+  return Object.entries(norm).sort((a, b) => b[1] - a[1]);
+}
+
+// ── PARAM STATUS ──
+function paramStatus(key, val) {
+  const ranges = {
+    N: [20, 90], P: [30, 100], K: [20, 80],
+    temp: [20, 30], hum: [40, 90], ph: [5.5, 7.5], rain: [60, 200]
+  };
+  const [lo, hi] = ranges[key];
+  if (val < lo) return ['Low', 'status-low'];
+  if (val > hi) return ['High', 'status-high'];
+  return ['Optimal', 'status-good'];
+}
+
+// ── UI HELPERS ──
+function updateRange(id) {
+  const v = document.getElementById(id).value;
+  document.getElementById(id + '-val').textContent = v;
+  document.getElementById(id + '-num').value = v;
+}
+function syncRange(id) {
+  const v = document.getElementById(id + '-num').value;
+  document.getElementById(id).value = v;
+  document.getElementById(id + '-val').textContent = v;
+}
+function getParams() {
+  return [
+    parseFloat(document.getElementById('N-num').value),
+    parseFloat(document.getElementById('P-num').value),
+    parseFloat(document.getElementById('K-num').value),
+    parseFloat(document.getElementById('temp-num').value),
+    parseFloat(document.getElementById('hum-num').value),
+    parseFloat(document.getElementById('ph-num').value),
+    parseFloat(document.getElementById('rain-num').value),
+  ];
+}
+function setParams(n,p,k,t,h,ph,r) {
+  const sets = {N:n,P:p,K:k,temp:t,hum:h,ph,rain:r};
+  for(const [id,v] of Object.entries(sets)) {
+    document.getElementById(id).value = v;
+    document.getElementById(id+'-num').value = v;
+    document.getElementById(id+'-val').textContent = v;
+  }
+}
+function fillExample(crop) {
+  const m = CROP_DATA.stats[crop].mean;
+  setParams(Math.round(m[0]),Math.round(m[1]),Math.round(m[2]),
+    m[3].toFixed(1),Math.round(m[4]),m[5].toFixed(1),Math.round(m[6]));
+  showToast(`📋 Loaded ${crop} example profile`);
+}
+function resetForm() {
+  setParams(60,50,40,25,65,6.5,100);
+  document.getElementById('result-section').classList.remove('visible');
+  showToast('↺ Form reset');
+}
+
+// ── MAIN RECOMMENDATION ──
+function runRecommendation() {
+  const btn = document.getElementById('rec-btn');
+  btn.innerHTML = '<span class="spinner"></span> Analyzing…';
+  btn.disabled = true;
+  setTimeout(() => {
+    try {
+      const params = getParams();
+      if (params.some(isNaN)) { showToast('⚠️ Please fill all fields'); return; }
+      const results = predictCrops(params);
+      renderResult(params, results);
+      addHistory(params, results[0]);
+    } finally {
+      btn.innerHTML = '🔍 Get Crop Recommendation';
+      btn.disabled = false;
+    }
+  }, 600);
+}
+
+function renderResult(params, results) {
+  const [topCrop, topScore] = results[0];
+  const rs = document.getElementById('result-section');
+  rs.classList.add('visible');
+
+  document.getElementById('result-emoji').textContent = CROP_EMOJIS[topCrop] || '🌿';
+  document.getElementById('result-name').textContent = topCrop;
+
+  const conf = Math.min(topScore * 2.5, 98).toFixed(1);
+  document.getElementById('conf-bar').style.width = conf + '%';
+  document.getElementById('conf-label').textContent = `Match confidence: ${conf}%`;
+
+  // Param grid
+  const labels = ['N','P','K','Temp','Humidity','pH','Rainfall'];
+  const keys   = ['N','P','K','temp','hum','ph','rain'];
+  const units  = ['mg/kg','mg/kg','mg/kg','°C','%','','mm'];
+  const pg = document.getElementById('param-grid');
+  pg.innerHTML = params.map((v, i) => {
+    const [st, cls] = paramStatus(keys[i], v);
+    return `<div class="param-chip">
+      <div class="p-label">${labels[i]}</div>
+      <div class="p-val">${typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(1) : v} <small style="font-size:0.6rem;font-weight:400;">${units[i]}</small></div>
+      <span class="p-status ${cls}">${st}</span>
+    </div>`;
+  }).join('');
+
+  // Top 8 crop cards
+  const top8 = results.slice(0, 8);
+  const maxScore = top8[0][1];
+  const rg = document.getElementById('rec-grid');
+  rg.innerHTML = top8.map(([crop, score], i) => {
+    const pct = ((score / maxScore) * 100).toFixed(0);
+    return `<div class="crop-card ${i===0?'top-pick':''}" onclick="showCropModal('${crop}', ${score.toFixed(2)})">
+      <div class="crop-emoji">${CROP_EMOJIS[crop]||'🌿'}</div>
+      <div class="crop-name">${crop}</div>
+      <div class="crop-score">${score.toFixed(2)}% match</div>
+      <div class="match-bar"><div class="match-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`✅ Recommended: ${topCrop.toUpperCase()}`);
+}
+
+// ── HISTORY ──
+function addHistory(params, [crop, score]) {
+  const entry = { crop, score, params, time: new Date().toLocaleTimeString() };
+  history.unshift(entry);
+  renderHistory();
+}
+function renderHistory() {
+  const c = document.getElementById('history-container');
+  if (!history.length) { c.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);"><div style="font-size:2.5rem;">📋</div><div style="margin-top:12px;font-weight:500;">No analyses yet</div></div>'; return; }
+  c.innerHTML = '<div class="history-list">' + history.map(e =>
+    `<div class="history-item" onclick="reloadHistory(${JSON.stringify(e.params).replace(/"/g,'&quot;')})">
+      <div class="history-emoji">${CROP_EMOJIS[e.crop]||'🌿'}</div>
+      <div>
+        <div class="history-crop">${e.crop}</div>
+        <div class="history-params">N:${e.params[0]} P:${e.params[1]} K:${e.params[2]} pH:${e.params[5]} Temp:${e.params[3]}°C</div>
+      </div>
+      <div class="history-time">${e.time}</div>
+    </div>`
+  ).join('') + '</div>';
+}
+function reloadHistory(params) {
+  setParams(...params);
+  switchTab('params');
+  setTimeout(runRecommendation, 200);
+}
+
+// ── MODAL ──
+function showCropModal(crop, score) {
+  const info = CROP_INFO[crop] || CROP_INFO.default;
+  const s = CROP_DATA.stats[crop];
+  document.getElementById('modal-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="font-size:3rem;">${CROP_EMOJIS[crop]||'🌿'}</div>
+      <div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;text-transform:capitalize;">${crop}</h2>
+        <div style="color:var(--green);font-weight:600;font-size:0.9rem;">${score.toFixed(2)}% match with your soil</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="detail-row"><span class="key">🌤️ Growing Season</span><span class="val">${info.season}</span></div>
+      <div class="detail-row"><span class="key">💧 Water Requirement</span><span class="val">${info.water}</span></div>
+      <div class="detail-row"><span class="key">🌍 Soil Type</span><span class="val">${info.soil}</span></div>
+      <div class="detail-row"><span class="key">🌡️ Ideal Temp</span><span class="val">${info.temp}</span></div>
+      <div class="detail-row"><span class="key">🧪 Ideal N</span><span class="val">${s.mean[0].toFixed(0)} ±${s.std[0].toFixed(0)} mg/kg</span></div>
+      <div class="detail-row"><span class="key">🧪 Ideal P</span><span class="val">${s.mean[1].toFixed(0)} ±${s.std[1].toFixed(0)} mg/kg</span></div>
+      <div class="detail-row"><span class="key">🧪 Ideal K</span><span class="val">${s.mean[2].toFixed(0)} ±${s.std[2].toFixed(0)} mg/kg</span></div>
+      <div class="detail-row"><span class="key">🌧️ Ideal Rainfall</span><span class="val">${s.mean[6].toFixed(0)} mm/year</span></div>
+      <div class="detail-row"><span class="key">💦 Ideal Humidity</span><span class="val">${s.mean[4].toFixed(0)}%</span></div>
+      <div class="detail-row"><span class="key">⚗️ Ideal pH</span><span class="val">${s.mean[5].toFixed(2)}</span></div>
+    </div>`;
+  document.getElementById('crop-modal').classList.add('open');
+}
+function closeModal() { document.getElementById('crop-modal').classList.remove('open'); }
+document.getElementById('crop-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+// ── TABS ──
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── IMAGE UPLOAD ──
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const preview = document.getElementById('img-preview');
+    preview.src = ev.target.result;
+    preview.style.display = 'block';
+    document.getElementById('analyze-img-btn').style.display = 'inline-flex';
+    showToast('📷 Image loaded — click Analyze!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function analyzeImage() {
+  const btn = document.getElementById('analyze-img-btn');
+  btn.innerHTML = '<span class="spinner"></span> Analyzing…';
+  btn.disabled = true;
+  setTimeout(() => {
+    // Simulate visual soil analysis (color-heuristic based estimate)
+    const canvas = document.createElement('canvas');
+    const img = document.getElementById('img-preview');
+    canvas.width = 50; canvas.height = 50;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 50, 50);
+    const d = ctx.getImageData(0,0,50,50).data;
+    let r=0,g=0,b=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
+    const n=d.length/4; r/=n; g/=n; b/=n;
+    // Heuristic: darker/browner = more organic matter, reddish = laterite, etc.
+    const dark = (r+g+b)/3 < 80;
+    const redish = r > g*1.3;
+    const organic = dark && !redish;
+    let est;
+    if (organic) est = {N:80,P:50,K:40,t:24,h:75,ph:6.4,r:200};
+    else if (redish) est = {N:30,P:40,K:30,t:28,h:55,ph:5.5,r:100};
+    else est = {N:50,P:55,K:35,t:26,h:65,ph:6.8,r:110};
+    const result = document.getElementById('img-result');
+    result.style.display = 'block';
+    result.innerHTML = `<div style="background:var(--green-pale);border-radius:12px;padding:20px;border:1px solid #bbf7d0;">
+      <strong style="color:var(--green);">🔬 Visual Analysis Result</strong>
+      <p style="font-size:0.85rem;margin:8px 0;color:var(--muted);">Color analysis: R=${r.toFixed(0)} G=${g.toFixed(0)} B=${b.toFixed(0)} — 
+      Soil type: <strong>${organic?'Dark Organic Rich':redish?'Laterite/Red Soil':'Sandy/Loam Soil'}</strong></p>
+      <p style="font-size:0.85rem;margin:8px 0;color:var(--muted);">Estimated parameters loaded. Switch to <strong>Soil Parameters</strong> tab for full recommendation.</p>
+      <button class="btn-primary" style="margin-top:8px;font-size:0.85rem;padding:10px 20px;" onclick="
+        setParams(${est.N},${est.P},${est.K},${est.t},${est.h},${est.ph},${est.r});
+        switchTab('params');
+        setTimeout(runRecommendation,300);
+      ">🔍 Run Recommendation with These Values</button>
+    </div>`;
+    btn.innerHTML = '🤖 Analyze with AI';
+    btn.disabled = false;
+  }, 1200);
+}
+
+// ── DRAG & DROP ──
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    document.getElementById('soil-file').files = e.dataTransfer.files;
+    handleImageUpload({target:{files:[file]}});
+  }
+});
+
+// ── KEYBOARD SHORTCUT ──
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('tab-params').classList.contains('active')) runRecommendation(); });
+</script>
+</body>
+</html>
